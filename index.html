@@ -55,7 +55,7 @@ footer{text-align:center;color:#8090a1;font-size:10px;padding:8px 18px}
 <div class="field"><label for="firstEmi">First EMI date</label><input id="firstEmi" type="date"></div>
 <div class="field"><label for="extra">Extra principal with every EMI (₹)</label><input id="extra" type="number" min="0" step="1000" value="0"></div>
 </div>
-<p class="note" style="margin:11px 0 0">Daily interest is estimated using actual calendar days / 365. Each part-payment is applied on its selected date. The reduction choice is configured separately for every part-payment.</p>
+<p class="note" style="margin:11px 0 0">Daily interest is estimated using actual calendar days / 365. Each part-payment is applied on its selected date. The reduction choice is configured separately for every part-payment. For "reduce EMI", the estimated EMI is scaled in proportion to the principal reduction; your lender may use a different recalculation method.</p>
 </div>
 <div class="card">
 <h2>One-time part-payments <span id="payCount" class="pill">0 payments</span></h2>
@@ -83,7 +83,7 @@ footer{text-align:center;color:#8090a1;font-size:10px;padding:8px 18px}
 </main>
 <footer>EMI Planner · No Firebase · No external libraries · Calculations and saved profiles stay on this device</footer>
 <script>
-const $=id=>document.getElementById(id), money=n=>'₹'+Math.round(n||0).toLocaleString('en-IN');
+const $=id=>document.getElementById(id), money=n=>'₹'+Math.round(n||0).toLocaleString('en-IN'), moneyFine=n=>'₹'+Number(n||0).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});
 const num=id=>Number($(id).value)||0;
 let payments=[], activeId=null, latest=null, reportType='monthly';
 const today=new Date(), iso=d=>{let x=new Date(d.getTime()-d.getTimezoneOffset()*60000);return x.toISOString().slice(0,10)};
@@ -114,41 +114,77 @@ function remainingInstallments(balance, accruedInterest, lastDate, currentMonth,
  }
  return count;
 }
+// Solve for an EMI that pays the current balance off by the target maturity,
+// using the same daily-interest / actual-365 model as the schedule. The same
+// solver is used for the original EMI so baseline and prepayment scenarios
+// use a consistent interest and instalment convention.
+function emiForTargetMaturity(balance, accruedInterest, lastDate, currentMonth, first, annual, extra, targetMonth){
+ const months=Math.max(1,targetMonth-currentMonth+1);
+ function remainingAt(candidate){
+  let b=balance,carry=accruedInterest,last=lastDate;
+  for(let k=0;k<months&&b>.005;k++){
+   const due=dateStr(addMonths(first,currentMonth+k-1));
+   if(due<last)continue;
+   carry+=b*annual/100*daysBetween(last,due)/365;
+   const interest=carry;carry=0;last=due;
+   const regular=Math.min(candidate,b+interest);
+   b=Math.max(0,b-Math.max(0,regular-interest));
+   b=Math.max(0,b-Math.min(extra,b));
+  }
+  return b;
+ }
+ if(balance<=.005)return 0;
+ if(remainingAt(0)<=.005)return 0;
+ let low=0,high=Math.max(1,balance/months);
+ let guard=0;
+ while(remainingAt(high)>.005&&guard++<80)high*=2;
+ if(guard>=80)throw Error('Unable to calculate an EMI for the selected maturity date.');
+ for(let i=0;i<90;i++){
+  const mid=(low+high)/2;
+  if(remainingAt(mid)>.005)low=mid;else high=mid;
+ }
+ return high;
+}
 function simulate(events){
  const {P,annual,n,disb,first,extra}=loanInputs(), monthly=annual/1200;
- let balance=P,lastDate=disb,interestBucket=0,totalInterest=0,totalPre=0,totalExtra=0,emi=emiFor(P,monthly,n),rows=[],eventResults=[],month=0,ei=0;
- // Contractual maturity is initially the original final EMI. It is shortened
- // whenever a payment chooses "reduce tenure", and retained by "reduce EMI".
+ let balance=P,lastDate=disb,interestBucket=0,totalInterest=0,totalPre=0,totalExtra=0,emi=emiForTargetMaturity(P,0,disb,1,first,annual,0,n),rows=[],eventResults=[],month=0,ei=0;
+ // Month index is relative to the first EMI date. Tenure reductions move this
+ // maturity earlier; EMI reductions must preserve the current target exactly.
  let targetMaturityMonth=n;
- const ev=[...events].filter(x=>x.date&&Number(x.amount)>0).sort((a,b)=>a.date.localeCompare(b.date));
+ const ev=[...events].filter(x=>x.date&&Number(x.amount)>0).sort((a,b)=>a.date.localeCompare(b.date)||String(a.id).localeCompare(String(b.id)));
+ function recordUnapplied(e,reason){
+  eventResults.push({id:e.id,date:e.date,requestedAmount:Number(e.amount)||0,amount:0,unappliedAmount:Number(e.amount)||0,strategy:e.strategy,status:'unapplied',reason,balanceBefore:balance,balanceAfter:balance,emiBefore:emi,emiAfter:emi,interestSaved:0,monthsSaved:0,targetMaturityMonth});
+ }
  while(balance>.005&&month<720){
   month++;const due=dateStr(addMonths(first,month-1));
   while(ei<ev.length&&ev[ei].date<=due){
    const e=ev[ei++];
-   if(e.date<lastDate||e.date<disb)continue;
+   if(e.date<lastDate||e.date<disb){recordUnapplied(e,'Payment date is earlier than the loan balance date.');continue}
+   if(balance<=.005){recordUnapplied(e,'The loan was already closed before this payment.');continue}
    interestBucket+=balance*annual/100*daysBetween(lastDate,e.date)/365;
    lastDate=e.date;
-   const before=balance, beforeEmi=emi, applied=Math.min(balance,Number(e.amount));
+   const before=balance, beforeEmi=emi, requested=Math.max(0,Number(e.amount)||0);
+   const applied=Math.min(balance,requested);
    balance=Math.max(0,balance-applied);totalPre+=applied;
    let remaining=0;
    if(balance>.005){
     if(e.strategy==='emi'){
-     // Keep the maturity already established by the original loan and all
-     // earlier tenure-reducing payments.
      remaining=Math.max(1,targetMaturityMonth-month+1);
-     const targetPayment=emiFor(balance+interestBucket,monthly,remaining);
-     emi=Math.max(0,targetPayment-extra);
+     emi=emiForTargetMaturity(balance,interestBucket,lastDate,month,first,annual,extra,targetMaturityMonth);
     }else{
-     // Keep the current EMI, then record the earlier payoff it now produces.
      remaining=remainingInstallments(balance,interestBucket,lastDate,month,first,annual,emi,extra);
      targetMaturityMonth=month+Math.max(1,remaining)-1;
     }
    }
-   const result={id:e.id,date:e.date,amount:applied,strategy:e.strategy,balanceBefore:before,balanceAfter:balance,emiBefore:beforeEmi,emiAfter:emi,remaining,targetMaturityMonth};
-   eventResults.push(result);
-   rows.push({date:e.date,type:'Part-payment',emi:0,extra:0,prepayment:applied,interest:0,principal:applied,balance});
+   const status=requested>applied+.005?'partially-applied':(balance<=.005?'fully-closed':'applied');
+   const reason=status==='partially-applied'?'Payment was capped at the outstanding principal.':(status==='fully-closed'?'This payment closed the remaining loan balance.':'');
+   eventResults.push({id:e.id,date:e.date,requestedAmount:requested,amount:applied,unappliedAmount:Math.max(0,requested-applied),strategy:e.strategy,status,reason,balanceBefore:before,balanceAfter:balance,emiBefore:beforeEmi,emiAfter:emi,remaining,targetMaturityMonth});
+   const closureInterest=balance<=.005?interestBucket:0;
+   if(closureInterest>0){totalInterest+=closureInterest;interestBucket=0}
+   rows.push({date:e.date,type:'Part-payment',emi:0,extra:0,prepayment:applied,interest:closureInterest,principal:applied,balance});
   }
   if(due<lastDate)continue;
+  if(balance<=.005)break;
   interestBucket+=balance*annual/100*daysBetween(lastDate,due)/365;
   lastDate=due;
   const interest=interestBucket;interestBucket=0;totalInterest+=interest;
@@ -158,19 +194,40 @@ function simulate(events){
   const extraPaid=Math.min(extra,balance);balance-=extraPaid;totalExtra+=extraPaid;
   rows.push({date:due,type:'EMI',emi:regular,extra:extraPaid,prepayment:0,interest,principal:principalPaid+extraPaid,balance,opening:balance+principalPaid+extraPaid});
  }
+ // Preserve every entered positive payment in the result, including payments
+ // dated after the payoff. Never silently turn them into zero-value entries.
+ while(ei<ev.length){
+  const e=ev[ei++];
+  recordUnapplied(e,'The loan was already closed before this payment date.');
+ }
  if(balance>.005)throw Error('The loan did not close within 60 years. Check the rate and EMI assumptions.');
- return {rows,interest:totalInterest,totalPre,totalExtra,months:rows.filter(x=>x.type==='EMI').length,last:rows.length?rows[rows.length-1].date:first,initialEmi:emiFor(P,monthly,n),eventResults};
+ return {rows,interest:totalInterest,totalPre,totalExtra,months:rows.filter(x=>x.type==='EMI').length,last:rows.length?rows[rows.length-1].date:first,initialEmi:emiForTargetMaturity(P,0,disb,1,first,annual,0,n),eventResults};
 }
 function calculate(){
  try{
-  const inp=loanInputs(),events=payments.filter(p=>p.date&&Number(p.amount)>0).sort((a,b)=>a.date.localeCompare(b.date));
+  const inp=loanInputs(),allPayments=[...payments],events=allPayments.filter(p=>p.date&&Number(p.amount)>0).sort((a,b)=>a.date.localeCompare(b.date));
   for(const p of events)if(p.date<inp.disb)throw Error('A part-payment cannot be earlier than the disbursement date.');
-  const base=simulate([]),plan=simulate(events),impact=[];
+  const base=simulate([]),plan=simulate(events),impactById=new Map();
   for(let i=0;i<events.length;i++){
-   const before=simulate(events.slice(0,i)),after=simulate(events.slice(0,i+1));
-   const e=after.eventResults.find(x=>x.id===events[i].id);
-   impact.push({...e,interestSaved:Math.max(0,before.interest-after.interest),monthsSaved:Math.max(0,before.months-after.months),cumulativeSaved:Math.max(0,base.interest-after.interest),newPayoff:after.last});
+   const prior=simulate(events.slice(0,i)),through=simulate(events.slice(0,i+1));
+   const e=through.eventResults.find(x=>String(x.id)===String(events[i].id));
+   if(!e)continue;
+   const beforeInterest=prior.interest,afterInterest=through.interest;
+   impactById.set(String(events[i].id),{
+    ...e,
+    interestSaved:e.status==='unapplied'?0:Math.max(0,beforeInterest-afterInterest),
+    monthsSaved:e.status==='unapplied'?0:Math.max(0,prior.months-through.months),
+    cumulativeSaved:e.status==='unapplied'?Math.max(0,base.interest-beforeInterest):Math.max(0,base.interest-afterInterest),
+    newPayoff:through.last,
+    noPayment:false
+   });
   }
+  const impact=allPayments.map(p=>{
+   const amount=Math.max(0,Number(p.amount)||0),found=impactById.get(String(p.id));
+   if(amount<=0)return {id:p.id,date:p.date,amount:0,strategy:p.strategy,noPayment:true,status:'zero',interestSaved:0,monthsSaved:0,cumulativeSaved:0,emiBefore:base.initialEmi,emiAfter:base.initialEmi,newPayoff:null};
+   if(!found)return {id:p.id,date:p.date,amount:0,requestedAmount:amount,strategy:p.strategy,noPayment:false,status:'unapplied',reason:'Payment could not be applied.',interestSaved:0,monthsSaved:0,cumulativeSaved:0,emiBefore:base.initialEmi,emiAfter:base.initialEmi,newPayoff:null};
+   return found;
+  });
   latest={base,plan,saved:Math.max(0,base.interest-plan.interest),monthsSaved:Math.max(0,base.months-plan.months),impact};
   $('metrics').innerHTML=`<div class="metric"><small>Original monthly EMI</small><strong>${money(base.initialEmi)}</strong></div><div class="metric"><small>Interest without prepayment</small><strong>${money(base.interest)}</strong></div><div class="metric"><small>Interest with prepayment</small><strong>${money(plan.interest)}</strong></div><div class="metric good"><small>Estimated interest saved</small><strong>${money(latest.saved)}</strong></div>`;
   $('comparison').innerHTML=`<div class="line"><span>Original payoff date</span><b>${fmtDate(base.last)}</b></div><div class="line"><span>Revised payoff date</span><b>${fmtDate(plan.last)}</b></div><div class="line"><span>Tenure reduced</span><b>${latest.monthsSaved} months</b></div><div class="line"><span>Total part-payments applied</span><b>${money(plan.totalPre)}</b></div><div class="line"><span>Recurring extra principal</span><b>${money(plan.totalExtra)}</b></div>`;
@@ -183,7 +240,7 @@ function renderPayments(){
  <div class="paytop"><span class="paytitle">Part-payment ${i+1}</span><button class="btn danger small" type="button" data-remove="${p.id}">Remove</button></div>
  <div class="paygrid">
  <div class="field"><label>Payment date</label><input type="date" data-date="${p.id}" value="${p.date||''}"></div>
- <div class="field"><label>Amount (₹)</label><input type="number" min="0" step="1000" data-amount="${p.id}" value="${p.amount||''}" placeholder="e.g. 200000"></div>
+ <div class="field"><label>Amount (₹)</label><input type="number" min="0" step="any" data-amount="${p.id}" value="${p.amount??''}" placeholder="e.g. 200000"></div>
  <div class="field" style="grid-column:1/-1"><label>What should happen after this payment?</label><select data-strategy="${p.id}"><option value="tenure" ${p.strategy==='tenure'?'selected':''}>Keep EMI unchanged, reduce tenure</option><option value="emi" ${p.strategy==='emi'?'selected':''}>Keep remaining tenure, reduce EMI</option></select></div>
  </div><div class="note" id="impact-${p.id}" style="margin-top:9px"></div></div>`).join('')||'<div class="empty">No part-payments added. Tap Add part-payment to create one.</div>';
  if(latest)renderPaymentImpacts();
@@ -195,13 +252,27 @@ $('payments').addEventListener('click',e=>{const id=e.target.dataset.remove;if(i
 $('addPayment').onclick=()=>{payments.push({id:String(Date.now())+Math.random().toString(16).slice(2,6),date:$('firstEmi').value,amount:100000,strategy:'tenure'});renderPayments();calculate()};
 function renderPaymentImpacts(){
  if(!latest)return;
- latest.impact.forEach((x,i)=>{const el=$('impact-'+x.id);if(!el)return;const strategy=x.strategy==='emi'?'Reduce EMI':'Reduce tenure';el.innerHTML=`<b>Estimated impact of this payment</b><br>Choice: ${strategy}<br>Outstanding principal: ${money(x.balanceBefore)} → ${money(x.balanceAfter)}<br>EMI: ${money(x.emiBefore)} → ${money(x.emiAfter)}<br>Interest saved by this payment: <b style="color:var(--green)">${money(x.interestSaved)}</b><br>Cumulative interest saved including earlier payments: <b style="color:var(--green)">${money(x.cumulativeSaved)}</b><br>Tenure reduction at this step: ${x.monthsSaved} months<br>Projected payoff after this payment: ${fmtDate(x.newPayoff)}`});
+ payments.forEach(p=>{const el=$('impact-'+p.id);if(el)el.innerHTML=''});
+ latest.impact.forEach(x=>{
+  const el=$('impact-'+x.id);if(!el)return;
+  if(x.noPayment){
+   el.innerHTML='<b>No payment applied</b><br>Amount is ₹0 or blank, so this entry does not affect the loan.<br>Interest saved by this payment: <b style="color:var(--green)">₹0</b><br>Tenure reduction from this payment: 0 months';
+   return;
+  }
+  if(x.status==='unapplied'){
+   el.innerHTML=`<b style="color:var(--red)">Payment not applied</b><br>Requested amount: ${money(x.requestedAmount)}<br>${x.reason||'This payment could not be applied.'}<br>Interest saved by this payment: <b>${moneyFine(0)}</b>`;
+   return;
+  }
+  const strategy=x.strategy==='emi'?'Reduce EMI':'Reduce tenure';
+  const capNote=x.status==='partially-applied'?`<br><b style="color:var(--red)">Only ${money(x.amount)} was applied. ${money(x.unappliedAmount)} exceeded the outstanding principal.</b>`:'';
+  el.innerHTML=`<b>Estimated impact of this payment</b><br>Choice: ${strategy}<br>Outstanding principal: ${money(x.balanceBefore)} → ${money(x.balanceAfter)}<br>EMI: ${money(x.emiBefore)} → ${money(x.emiAfter)}<br>Interest saved by this payment: <b style="color:var(--green)">${moneyFine(x.interestSaved)}</b><br>Cumulative interest saved including earlier payments: <b style="color:var(--green)">${moneyFine(x.cumulativeSaved)}</b><br>Tenure reduction at this step: ${x.monthsSaved} months<br>Projected payoff after this payment: ${fmtDate(x.newPayoff)}${capNote}`;
+ });
 }
 function renderReports(){
  if(!latest)return;
  const {base,plan,saved,monthsSaved,impact}=latest;
  $('reportMetrics').innerHTML=`<div class="metric good"><small>Interest saved</small><strong>${money(saved)}</strong></div><div class="metric"><small>Tenure reduced</small><strong>${monthsSaved} months</strong></div><div class="metric"><small>Part-payments</small><strong>${money(plan.totalPre)}</strong></div><div class="metric"><small>Revised payoff</small><strong>${fmtDate(plan.last)}</strong></div>`;
- $('impactTable').innerHTML='<thead><tr><th>Payment date</th><th>Amount</th><th>Action</th><th>New EMI</th><th>Saving from payment*</th><th>Cumulative saving</th><th>Tenure saved*</th></tr></thead><tbody>'+impact.map(x=>`<tr><td>${fmtDate(x.date)}</td><td>${money(x.amount)}</td><td>${x.strategy==='emi'?'Reduce EMI':'Reduce tenure'}</td><td>${money(x.emiAfter)}</td><td>${money(x.interestSaved)}</td><td>${money(x.cumulativeSaved)}</td><td>${x.monthsSaved} mo.</td></tr>`).join('')+'</tbody>';
+ $('impactTable').innerHTML='<thead><tr><th>Payment date</th><th>Requested</th><th>Applied</th><th>Status / action</th><th>New EMI</th><th>Saving from payment*</th><th>Cumulative saving</th><th>Tenure saved*</th></tr></thead><tbody>'+impact.map(x=>`<tr><td>${fmtDate(x.date)}</td><td>${money(x.requestedAmount??x.amount)}</td><td>${money(x.amount)}</td><td>${x.noPayment?'Zero amount':(x.status==='unapplied'?'Not applied':(x.status==='partially-applied'?'Partially applied':(x.strategy==='emi'?'Reduce EMI':'Reduce tenure')))}</td><td>${x.noPayment||x.status==='unapplied'?'—':money(x.emiAfter)}</td><td>${moneyFine(x.interestSaved)}</td><td>${x.noPayment||x.status==='unapplied'?'—':moneyFine(x.cumulativeSaved)}</td><td>${x.monthsSaved} mo.</td></tr>`).join('')+'</tbody>';
  const rows=plan.rows;
  if(reportType==='monthly'){
   $('schedule').innerHTML='<thead><tr><th>Date</th><th>Type</th><th>EMI</th><th>Part-payment</th><th>Interest</th><th>Principal</th><th>Balance</th></tr></thead><tbody>'+rows.map(x=>`<tr><td>${fmtDate(x.date)}</td><td>${x.type}</td><td>${money(x.emi)}</td><td>${money(x.prepayment)}</td><td>${money(x.interest)}</td><td>${money(x.principal)}</td><td>${money(x.balance)}</td></tr>`).join('')+'</tbody>';

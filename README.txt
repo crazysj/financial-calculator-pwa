@@ -1,37 +1,23 @@
-EMI PLANNER V4 - BUG-FIX RELEASE
+EMI PLANNER V7 - CALCULATION FIX
 
-UPLOAD
-Upload these five app files to the root of your GitHub repository, replacing files with the same names:
-- index.html
-- manifest.webmanifest
-- sw.js
-- icon-192.png
-- icon-512.png
+Replace these five files in the root of your GitHub Pages repository:
+index.html
+sw.js
+manifest.webmanifest
+icon-192.png
+icon-512.png
 
-README.txt is for your reference and does not need to be uploaded.
-GitHub Pages remains: Settings > Pages > Deploy from a branch > main > /(root).
-After committing, open the site in Safari and refresh. The service worker cache was versioned to v4 so it can replace the previous cached app.
+V7 changes:
+- Reduce-EMI strategy now solves for the EMI required to close the balance on the existing target maturity date using the same daily-interest actual/365 model used by the schedule.
+- Existing tenure reductions are preserved when a later payment selects reduce EMI.
+- Payments after loan payoff are retained as explicit unapplied events rather than silently omitted.
+- Payments exceeding outstanding principal are capped; the UI reports requested, applied and unapplied amounts.
+- Zero / blank payments remain separate from positive but unapplied payments.
+- Impact report distinguishes zero, applied, partially applied and unapplied payments.
+- Offline cache version bumped to v7.
 
-V4 FIX: MULTIPLE PART-PAYMENT MATURITY TRACKING
-- All part-payments are processed chronologically, even if entered in a different order.
-- A "reduce tenure" payment keeps the current EMI and updates the target maturity to the earlier payoff date it creates.
-- A later "reduce EMI" payment now recalculates the EMI using the remaining time to that already-shortened target maturity. It no longer reverts to the original contractual maturity.
-- If a later payment selects "reduce tenure", the current EMI is retained and the projected maturity can shorten further.
-- Each payment shows its own incremental interest saving and cumulative interest saved including earlier payments.
-- Monthly and annual reports, saved loan profiles, local backup import/export and offline operation remain included.
+Calculation model:
+Daily interest uses actual calendar days / 365. EMI is solved numerically for the target maturity when reduce-EMI is selected. Part-payments are processed chronologically. Results are estimates and may differ from lender-specific rules, fees, payment cut-off times, rate resets and rounding.
 
-VALIDATION
-A deterministic test with two earlier tenure-reducing payments followed by a third EMI-reducing payment confirmed that the third payment keeps the payoff date established by the first two payments. In the test case, the maturity remained 05 Oct 2028 before and after the third payment; the EMI recalculated from ₹51,291 to ₹21,495 rather than extending back to the original maturity.
-
-PRIVACY
-- No Firebase, external libraries, analytics or cloud database.
-- GitHub Pages serves only static application files.
-- Loan profiles are stored in localStorage on the device/browser and are not uploaded to GitHub.
-- Browser storage is not encrypted or password-protected. Export a backup periodically.
-
-CALCULATION MODEL / LIMITATIONS
-- Initial EMI uses the standard monthly reducing-balance formula.
-- Interest accrues daily on outstanding principal using actual calendar days / 365.
-- Part-payments are applied on their entered dates, with accrued interest carried to the next EMI.
-- Fixed annual interest rate; floating-rate resets, lender fees, insurance, lender-specific day-count and rounding rules are not modelled.
-- Results are estimates, not lender-issued payoff quotes. Confirm revised EMI and maturity with the lender before making financial decisions.
+Privacy:
+No Firebase, external libraries, remote APIs or server-side loan data. Profiles remain in this browser's localStorage. Back up profiles before clearing browser data.
