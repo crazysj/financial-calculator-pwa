@@ -1,23 +1,18 @@
-EMI PLANNER V7 - CALCULATION FIX
+EMI Planner PWA - audited build v8
 
-Replace these five files in the root of your GitHub Pages repository:
-index.html
-sw.js
-manifest.webmanifest
-icon-192.png
-icon-512.png
+Open index.html from a local web server or deploy the complete folder to HTTPS.
+For PWA installation and offline operation, use HTTPS (or localhost) so the service worker can register.
 
-V7 changes:
-- Reduce-EMI strategy now solves for the EMI required to close the balance on the existing target maturity date using the same daily-interest actual/365 model used by the schedule.
-- Existing tenure reductions are preserved when a later payment selects reduce EMI.
-- Payments after loan payoff are retained as explicit unapplied events rather than silently omitted.
-- Payments exceeding outstanding principal are capped; the UI reports requested, applied and unapplied amounts.
-- Zero / blank payments remain separate from positive but unapplied payments.
-- Impact report distinguishes zero, applied, partially applied and unapplied payments.
-- Offline cache version bumped to v7.
+Financial convention:
+- Daily interest uses actual calendar days / 365.
+- Interest accrues through a transaction date before that transaction is applied.
+- On a date shared by an EMI and part-payment, part-payment is processed first, then the EMI.
+- Internal calculations retain precision; displayed currency is formatted for readability.
 
-Calculation model:
-Daily interest uses actual calendar days / 365. EMI is solved numerically for the target maturity when reduce-EMI is selected. Part-payments are processed chronologically. Results are estimates and may differ from lender-specific rules, fees, payment cut-off times, rate resets and rounding.
+Automated tests (Node.js 18+):
+  node tests/test_finance.cjs
+  node tests/test_persistence.cjs
+  node tests/test_pwa_static.cjs
 
-Privacy:
-No Firebase, external libraries, remote APIs or server-side loan data. Profiles remain in this browser's localStorage. Back up profiles before clearing browser data.
+See AUDIT_REPORT.md for the findings, test scope, results and remaining verification.
+This is a validated release candidate. Complete real-browser and iOS Safari PWA/offline testing before production certification.
