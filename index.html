@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#10243a">
+<meta name="theme-color" content="#10243a" id="themeColorMeta">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="EMI Planner">
@@ -33,10 +33,18 @@ input:focus,select:focus{outline:2px solid #9dc8eb;border-color:var(--blue)}
 footer{text-align:center;color:#8090a1;font-size:10px;padding:8px 18px}
 @media(min-width:560px){main{padding:0 18px}.grid.two{grid-template-columns:repeat(2,minmax(0,1fr))}.grid.three{grid-template-columns:repeat(3,minmax(0,1fr))}.paygrid{grid-template-columns:repeat(2,minmax(0,1fr))}.card{padding:18px}.metrics{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:380px){.status{font-size:9px;padding:5px 7px}.head{gap:8px}.head h1{font-size:17px}.logo{width:38px;height:38px;flex-basis:38px}.tabs button{font-size:12px}.card{padding:13px}}
+
+/* Theme overrides: preserve the existing layout while mapping all surfaces to theme tokens. */
+:root{--input-bg:#fff;--input-line:#d4dfea;--soft:#f4f7fa;--soft-blue:#eaf3fb;--soft-green:#eaf6f0;--label:#53677d;--table-head:#f5f8fb;--tab-bg:#e6edf4;--tab-text:#506176;--segment-bg:#edf2f7;--segment-text:#56687c}
+body[data-theme="dark"]{color-scheme:dark;--bg:#101820;--card:#18232e;--ink:#e7eef6;--muted:#a4b3c2;--line:#344454;--blue:#55a9ed;--bluebg:#20394d;--green:#62d3a2;--red:#ff8585;--shadow:0 5px 20px #0005;--input-bg:#111c26;--input-line:#405366;--soft:#202d39;--soft-blue:#20394d;--soft-green:#17382f;--label:#b4c3d1;--table-head:#202d39;--tab-bg:#202d39;--tab-text:#b4c3d1;--segment-bg:#202d39;--segment-text:#b4c3d1}
+body[data-theme="dark"] header{background:#0b1219}body[data-theme="dark"] .tabs{background:var(--tab-bg)}body[data-theme="dark"] .tabs button{color:var(--tab-text)}body[data-theme="dark"] .tabs button.active,body[data-theme="dark"] .segment button.active{background:#2b3b4b;color:var(--ink)}
+body[data-theme="dark"] input,body[data-theme="dark"] select{background:var(--input-bg);border-color:var(--input-line);color:var(--ink)}body[data-theme="dark"] .field label{color:var(--label)}body[data-theme="dark"] .metric{background:var(--soft)}body[data-theme="dark"] .metric.good{background:var(--soft-green)}body[data-theme="dark"] .metric.good strong{color:var(--green)}body[data-theme="dark"] .pill{background:var(--soft-blue);color:var(--blue)}body[data-theme="dark"] .segment{background:var(--segment-bg)}body[data-theme="dark"] .segment button{color:var(--segment-text)}body[data-theme="dark"] th{background:var(--table-head);color:var(--label)}body[data-theme="dark"] .btn.outline{background:var(--card);color:var(--blue);border-color:var(--line)}body[data-theme="dark"] .btn.danger{background:#452929;color:#ffaaaa}body[data-theme="dark"] .status{background:#20394d;color:#8dccff}
+.theme-toggle{margin-left:8px;flex:0 0 auto;border:1px solid #587087;background:#1a344b;color:#fff;border-radius:10px;padding:8px 10px;min-height:36px;font-size:12px;font-weight:750}
+@media print{body{background:#fff!important;color:#111!important;padding:0}header,.tabs,footer,#calculator,#saved,.no-print{display:none!important}main{max-width:none;margin:0;padding:0}#reports{display:block!important}.card{box-shadow:none;border:1px solid #bbb;break-inside:avoid;background:#fff!important;color:#111!important}.tablewrap{overflow:visible}table{min-width:0;width:100%;font-size:8pt}th,td{white-space:normal;padding:5px;color:#111!important;border-color:#ccc}.metric,.metric.good{background:#f4f7fa!important;color:#111!important}.line span,.note,.sub{color:#444!important}}
 </style>
 </head>
 <body>
-<header><div class="head"><div class="logo">₹</div><div style="min-width:0"><h1>EMI Planner</h1><p>Loan repayment & prepayment calculator</p></div><span class="status">OFFLINE READY</span></div></header>
+<header><div class="head"><div class="logo">₹</div><div style="min-width:0"><h1>EMI Planner</h1><p>Loan repayment & prepayment calculator</p></div><span class="status">OFFLINE READY</span><button class="theme-toggle" id="themeToggle" type="button" aria-label="Switch to dark mode" title="Switch colour theme">🌙 Dark</button></div></header>
 <main>
 <div class="tabs"><button class="active" data-tab="calculator">Calculator</button><button data-tab="reports">Reports</button><button data-tab="saved">My loans</button></div>
 <section id="calculator">
@@ -59,7 +67,7 @@ footer{text-align:center;color:#8090a1;font-size:10px;padding:8px 18px}
 </div>
 <div class="card">
 <h2>One-time part-payments <span id="payCount" class="pill">0 payments</span></h2>
-<p class="sub">For every payment, choose whether to reduce the EMI or reduce the remaining tenure. You can use a different choice for each payment.</p>
+<p class="sub">Payments are displayed and numbered in chronological order. If you change a date, the list reorders automatically. For payments on the same date, entry order is retained. Choose whether each payment reduces EMI or tenure.</p>
 <div id="payments"></div>
 <button class="btn secondary" id="addPayment" type="button">＋ Add part-payment</button>
 </div>
@@ -71,8 +79,8 @@ footer{text-align:center;color:#8090a1;font-size:10px;padding:8px 18px}
 </div>
 </section>
 <section id="reports" class="hidden">
-<div class="card"><h2>Overall repayment summary</h2><div class="metrics" id="reportMetrics"></div></div>
-<div class="card"><h2>Impact of each part-payment</h2><p class="sub">Savings are estimated incrementally: each row compares the plan up to that payment with the same plan without that particular payment, excluding later payments.</p><div class="tablewrap"><table id="impactTable"></table></div></div>
+<div class="card"><h2>Overall repayment summary</h2><div class="metrics" id="reportMetrics"></div><div class="btnrow no-print"><button class="btn secondary" id="exportFullReport" type="button">Export complete report (CSV)</button><button class="btn outline" id="printReport" type="button">Print / Save as PDF</button></div></div>
+<div class="card"><h2>Impact of each part-payment</h2><p class="sub">Payments are listed chronologically. Cumulative savings at each row include only payments on or before that date (same-date payments follow entry order), and exclude all later payments.</p><div class="tablewrap"><table id="impactTable"></table></div></div>
 <div class="card"><h2>Repayment schedule</h2><div class="segment"><button class="active" data-report="monthly">Monthly</button><button data-report="annual">Annual</button></div><div class="tablewrap"><table id="schedule"></table></div><div class="btnrow"><button class="btn secondary" id="exportCsv">Export repayment CSV</button></div></div>
 <div class="card"><h2>Interest and principal breakdown</h2><div id="breakdown"></div></div>
 <p class="note">This is an estimate, not a lender-issued amortisation statement. Actual lender calculations can differ because of daily balance conventions, payment cut-off times, broken-period interest, floating-rate resets, fees and rounding. Verify the exact revised EMI and closure date with your lender.</p>
@@ -85,7 +93,11 @@ footer{text-align:center;color:#8090a1;font-size:10px;padding:8px 18px}
 <script>
 const $=id=>document.getElementById(id), money=n=>'₹'+Math.round(n||0).toLocaleString('en-IN'), moneyFine=n=>'₹'+Number(n||0).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});
 const num=id=>Number($(id).value)||0;
+function applyTheme(theme,save=true){currentTheme=theme==='dark'?'dark':'light';document.body.dataset.theme=currentTheme;const dark=currentTheme==='dark';$('themeToggle').textContent=dark?'☀️ Light':'🌙 Dark';$('themeToggle').setAttribute('aria-label',dark?'Switch to light mode':'Switch to dark mode');$('themeColorMeta').content=dark?'#0b1219':'#10243a';if(save){try{localStorage.setItem('emi-planner-theme',currentTheme)}catch{}}}
+function initTheme(){let saved='light';try{saved=localStorage.getItem('emi-planner-theme')||'light'}catch{}applyTheme(saved,false)}
+
 let payments=[], activeId=null, latest=null, reportType='monthly';
+let currentTheme='light';
 const today=new Date(), iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 // Date-only financial calculations use UTC calendar arithmetic. This avoids DST and local-time offsets changing day counts.
 function parseDateOnly(s){if(typeof s!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(s))return null;const [y,m,d]=s.split('-').map(Number),x=new Date(Date.UTC(y,m-1,d));return x.getUTCFullYear()===y&&x.getUTCMonth()===m-1&&x.getUTCDate()===d?x:null}
@@ -154,13 +166,14 @@ function emiForTargetMaturity(balance, accruedInterest, lastDate, currentMonth, 
  }
  return high;
 }
+function comparePaymentChronology(a,b){return String(a.date||'9999-12-31').localeCompare(String(b.date||'9999-12-31'))||Number(a._order??0)-Number(b._order??0)||String(a.id).localeCompare(String(b.id));}
 function simulate(events){
  const {P,annual,n,disb,first,extra}=loanInputs(), monthly=annual/1200;
  let balance=P,lastDate=disb,interestBucket=0,totalInterest=0,totalPre=0,totalExtra=0,emi=emiForTargetMaturity(P,0,disb,1,first,annual,0,n),rows=[],eventResults=[],month=0,ei=0;
  // Month index is relative to the first EMI date. Tenure reductions move this
  // maturity earlier; EMI reductions must preserve the current target exactly.
  let targetMaturityMonth=n;
- const ev=[...events].filter(x=>x.date&&Number(x.amount)>0).sort((a,b)=>a.date.localeCompare(b.date)||Number(a._order??0)-Number(b._order??0)||String(a.id).localeCompare(String(b.id)));
+ const ev=[...events].filter(x=>x.date&&Number(x.amount)>0).sort(comparePaymentChronology);
  function recordUnapplied(e,reason){
   eventResults.push({id:e.id,date:e.date,requestedAmount:Number(e.amount)||0,amount:0,unappliedAmount:Number(e.amount)||0,strategy:e.strategy,status:'unapplied',reason,balanceBefore:balance,balanceAfter:balance,emiBefore:emi,emiAfter:emi,interestSaved:0,monthsSaved:0,targetMaturityMonth});
  }
@@ -214,7 +227,7 @@ function simulate(events){
 }
 function calculate(){
  try{
-  const inp=loanInputs(),allPayments=payments.map((p,i)=>({...p,_order:i})),events=allPayments.filter(p=>p.date&&Number(p.amount)>0).sort((a,b)=>a.date.localeCompare(b.date)||a._order-b._order);
+  const inp=loanInputs(),allPayments=payments.map((p,i)=>({...p,_order:i})).sort(comparePaymentChronology),events=allPayments.filter(p=>p.date&&Number(p.amount)>0);
   for(const p of events)if(p.date<inp.disb)throw Error('A part-payment cannot be earlier than the disbursement date.');
   const base=simulate([]),plan=simulate(events),impactById=new Map();
   for(let i=0;i<events.length;i++){
@@ -245,7 +258,8 @@ function calculate(){
 }
 function renderPayments(){
  $('payCount').textContent=payments.length+' payment'+(payments.length===1?'':'s');
- $('payments').innerHTML=payments.map((p,i)=>`<div class="payitem" data-pay="${escapeHtml(p.id)}">
+ const chronological=[...payments].map((p,i)=>({...p,_order:i})).sort(comparePaymentChronology);
+ $('payments').innerHTML=chronological.map((p,i)=>`<div class="payitem" data-pay="${escapeHtml(p.id)}">
  <div class="paytop"><span class="paytitle">Part-payment ${i+1}</span><button class="btn danger small" type="button" data-remove="${escapeHtml(p.id)}">Remove</button></div>
  <div class="paygrid">
  <div class="field"><label>Payment date</label><input type="date" data-date="${escapeHtml(p.id)}" value="${escapeHtml(p.date||'')}"></div>
@@ -256,7 +270,7 @@ function renderPayments(){
 }
 $('payments').addEventListener('input',e=>updatePayment(e));
 $('payments').addEventListener('change',e=>updatePayment(e));
-function updatePayment(e){const id=e.target.dataset.date||e.target.dataset.amount||e.target.dataset.strategy;if(!id)return;let p=payments.find(x=>String(x.id)===String(id));if(!p)return;if(e.target.dataset.date)p.date=e.target.value;else if(e.target.dataset.amount)p.amount=Number(e.target.value)||0;else p.strategy=e.target.value;calculate()}
+function updatePayment(e){const id=e.target.dataset.date||e.target.dataset.amount||e.target.dataset.strategy;if(!id)return;let p=payments.find(x=>String(x.id)===String(id));if(!p)return;if(e.target.dataset.date)p.date=e.target.value;else if(e.target.dataset.amount)p.amount=Number(e.target.value)||0;else p.strategy=e.target.value;calculate();if(e.type==='change'&&e.target.dataset.date)renderPayments()}
 $('payments').addEventListener('click',e=>{const id=e.target.dataset.remove;if(id){payments=payments.filter(p=>String(p.id)!==String(id));renderPayments();calculate()}});
 $('addPayment').onclick=()=>{payments.push({id:String(Date.now())+Math.random().toString(16).slice(2,6),date:$('firstEmi').value,amount:100000,strategy:'tenure'});renderPayments();calculate()};
 function renderPaymentImpacts(){
@@ -269,19 +283,19 @@ function renderPaymentImpacts(){
    return;
   }
   if(x.status==='unapplied'){
-   el.innerHTML=`<b style="color:var(--red)">Payment not applied</b><br>Requested amount: ${money(x.requestedAmount)}<br>${escapeHtml(x.reason||'This payment could not be applied.')}<br>Interest saved by this payment: <b>${moneyFine(0)}</b><br>Cumulative savings from earlier applied payments: <b>${moneyFine(x.cumulativeSaved||0)}</b>`;
+   el.innerHTML=`<b style="color:var(--red)">Payment not applied</b><br>Requested amount: ${money(x.requestedAmount)}<br>${escapeHtml(x.reason||'This payment could not be applied.')}<br>Interest saved by this payment: <b>${moneyFine(0)}</b><br>Cumulative savings through this date (excludes later-dated payments): <b>${moneyFine(x.cumulativeSaved||0)}</b>`;
    return;
   }
   const strategy=x.strategy==='emi'?'Reduce EMI':'Reduce tenure';
   const capNote=x.status==='partially-applied'?`<br><b style="color:var(--red)">Only ${money(x.amount)} was applied. ${money(x.unappliedAmount)} exceeded the outstanding principal.</b>`:'';
-  el.innerHTML=`<b>Estimated impact of this payment</b><br>Choice: ${strategy}<br>Outstanding principal: ${money(x.balanceBefore)} → ${money(x.balanceAfter)}<br>EMI: ${money(x.emiBefore)} → ${money(x.emiAfter)}<br>Interest saved by this payment: <b style="color:var(--green)">${moneyFine(x.interestSaved)}</b><br>Cumulative interest saved including earlier payments: <b style="color:var(--green)">${moneyFine(x.cumulativeSaved)}</b><br>Tenure reduction at this step: ${x.monthsSaved} months<br>Projected payoff after this payment: ${fmtDate(x.newPayoff)}${capNote}`;
+  el.innerHTML=`<b>Estimated impact of this payment</b><br>Choice: ${strategy}<br>Outstanding principal: ${money(x.balanceBefore)} → ${money(x.balanceAfter)}<br>EMI: ${money(x.emiBefore)} → ${money(x.emiAfter)}<br>Interest saved by this payment: <b style="color:var(--green)">${moneyFine(x.interestSaved)}</b><br>Cumulative interest saved through this payment (excludes later-dated payments): <b style="color:var(--green)">${moneyFine(x.cumulativeSaved)}</b><br>Tenure reduction at this step: ${x.monthsSaved} months<br>Projected payoff after this payment: ${fmtDate(x.newPayoff)}${capNote}`;
  });
 }
 function renderReports(){
  if(!latest)return;
  const {base,plan,saved,monthsSaved,impact}=latest;
  $('reportMetrics').innerHTML=`<div class="metric good"><small>Interest saved</small><strong>${money(saved)}</strong></div><div class="metric"><small>Tenure reduced</small><strong>${monthsSaved} months</strong></div><div class="metric"><small>Part-payments</small><strong>${money(plan.totalPre)}</strong></div><div class="metric"><small>Revised payoff</small><strong>${fmtDate(plan.last)}</strong></div>`;
- $('impactTable').innerHTML='<thead><tr><th>Payment date</th><th>Requested</th><th>Applied</th><th>Status / action</th><th>New EMI</th><th>Saving from payment*</th><th>Cumulative saving</th><th>Tenure saved*</th></tr></thead><tbody>'+impact.map(x=>`<tr><td>${fmtDate(x.date)}</td><td>${money(x.requestedAmount??x.amount)}</td><td>${money(x.amount)}</td><td>${x.noPayment?'Zero amount':(x.status==='unapplied'?'Not applied':(x.status==='partially-applied'?'Partially applied':(x.strategy==='emi'?'Reduce EMI':'Reduce tenure')))}</td><td>${x.noPayment||x.status==='unapplied'?'—':money(x.emiAfter)}</td><td>${moneyFine(x.interestSaved)}</td><td>${x.noPayment?'—':moneyFine(x.cumulativeSaved)}</td><td>${x.monthsSaved} mo.</td></tr>`).join('')+'</tbody>';
+ $('impactTable').innerHTML='<thead><tr><th>Payment date</th><th>Requested</th><th>Applied</th><th>Status / action</th><th>New EMI</th><th>Saving from payment*</th><th>Cumulative saving through date</th><th>Tenure saved*</th></tr></thead><tbody>'+impact.map(x=>`<tr><td>${fmtDate(x.date)}</td><td>${money(x.requestedAmount??x.amount)}</td><td>${money(x.amount)}</td><td>${x.noPayment?'Zero amount':(x.status==='unapplied'?'Not applied':(x.status==='partially-applied'?'Partially applied':(x.strategy==='emi'?'Reduce EMI':'Reduce tenure')))}</td><td>${x.noPayment||x.status==='unapplied'?'—':money(x.emiAfter)}</td><td>${moneyFine(x.interestSaved)}</td><td>${x.noPayment?'—':moneyFine(x.cumulativeSaved)}</td><td>${x.monthsSaved} mo.</td></tr>`).join('')+'</tbody>';
  const rows=plan.rows;
  if(reportType==='monthly'){
   $('schedule').innerHTML='<thead><tr><th>Date</th><th>Type</th><th>EMI</th><th>Part-payment</th><th>Interest</th><th>Principal</th><th>Balance</th></tr></thead><tbody>'+rows.map(x=>`<tr><td>${fmtDate(x.date)}</td><td>${x.type}</td><td>${money(x.emi)}</td><td>${money(x.prepayment)}</td><td>${money(x.interest)}</td><td>${money(x.principal)}</td><td>${money(x.balance)}</td></tr>`).join('')+'</tbody>';
@@ -315,11 +329,22 @@ function switchTab(tab){document.querySelectorAll('[data-tab]').forEach(b=>b.cla
 document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>switchTab(b.dataset.tab));$('goReports').onclick=()=>switchTab('reports');
 document.querySelectorAll('#calculator input').forEach(el=>el.addEventListener('input',()=>calculate()));
 document.querySelectorAll('[data-report]').forEach(b=>b.onclick=()=>{reportType=b.dataset.report;document.querySelectorAll('[data-report]').forEach(x=>x.classList.toggle('active',x===b));renderReports()});
-$('exportCsv').onclick=()=>{if(!latest)return;let data=[['Date','Type','EMI','Extra','Part payment','Interest','Principal','Closing balance'],...latest.plan.rows.map(x=>[x.date,x.type,x.emi,x.extra,x.prepayment,x.interest,x.principal,x.balance])];let csv=data.map(r=>r.map(v=>'"'+String(v??'').replaceAll('"','""')+'"').join(',')).join('\r\n');download('emi-repayment-schedule.csv',csv,'text/csv')};
+function csvCell(value){let v=String(value??'');if(/^[\s]*[=+\-@]/.test(v))v="'"+v;return '"'+v.replaceAll('"','""')+'"'}
+function csvText(rows){return '\ufeff'+rows.map(row=>row.map(csvCell).join(',')).join('\r\n')}
+function exportScheduleCsv(){if(!latest)return;const data=[['Date','Type','EMI','Extra','Part payment','Interest','Principal','Closing balance'],...latest.plan.rows.map(x=>[x.date,x.type,x.emi,x.extra,x.prepayment,x.interest,x.principal,x.balance])];download('emi-repayment-schedule.csv',csvText(data),'text/csv;charset=utf-8')}
+$('exportCsv').onclick=exportScheduleCsv;
+function exportCompleteReport(){if(!latest){alert('Calculate a valid loan before exporting reports.');return}const {base,plan,saved,monthsSaved,impact}=latest;const rows=[['EMI Planner - Complete Loan Report'],['Loan name',$('loanName').value],['Loan amount',base.P],['Annual interest rate (%)',base.annual],['Original tenure (months)',base.n],['Disbursement date',base.disb],['First EMI date',base.first],['Original EMI',base.initialEmi],['Interest without part-payments',base.interest],['Interest with part-payments',plan.interest],['Total interest saved',saved],['Tenure reduced (months)',monthsSaved],['Revised payoff date',plan.last],[],['PART-PAYMENT IMPACT'],['Date','Requested amount','Applied amount','Status','Strategy','EMI after','Individual interest saved','Cumulative interest saved','Months saved'],...impact.map(x=>[x.date,x.requestedAmount??x.amount,x.amount,x.status|| (x.noPayment?'zero':'applied'),x.strategy||'',x.emiAfter??'',x.interestSaved??0,x.cumulativeSaved??0,x.monthsSaved??0]),[],[reportType==='monthly'?'MONTHLY REPAYMENT SCHEDULE':'ANNUAL REPAYMENT SUMMARY']];
+if(reportType==='monthly'){rows.push(['Date','Type','EMI','Extra principal','Part-payment','Interest','Principal','Closing balance'],...plan.rows.map(x=>[x.date,x.type,x.emi,x.extra,x.prepayment,x.interest,x.principal,x.balance]));}else{const years={};plan.rows.forEach(x=>{const y=x.date.slice(0,4);years[y]??={emi:0,extra:0,pre:0,interest:0,principal:0,balance:x.balance};years[y].emi+=x.emi;years[y].extra+=x.extra||0;years[y].pre+=x.prepayment;years[y].interest+=x.interest;years[y].principal+=x.principal;years[y].balance=x.balance});rows.push(['Year','EMI paid','Extra principal','Part-payment','Interest','Principal','Year-end balance'],...Object.entries(years).map(([y,x])=>[y,x.emi,x.extra,x.pre,x.interest,x.principal,x.balance]));}
+download('emi-complete-loan-report.csv',csvText(rows),'text/csv;charset=utf-8')}
+$('exportFullReport').onclick=exportCompleteReport;
+let previousPrintTab='calculator';$('printReport').onclick=()=>{if(!latest){alert('Calculate a valid loan before printing.');return}previousPrintTab=document.querySelector('[data-tab].active')?.dataset.tab||'calculator';switchTab('reports');const restore=()=>{window.removeEventListener('afterprint',restore);switchTab(previousPrintTab)};window.addEventListener('afterprint',restore,{once:true});window.print()};
+$('themeToggle').onclick=()=>applyTheme(currentTheme==='dark'?'light':'dark');
+
 function download(name,data,type){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
 $('exportBackup').onclick=()=>download('emi-planner-backup.json',JSON.stringify(savedLoans(),null,2),'application/json');
 $('importBackup').onclick=()=>$('backupFile').click();
 $('backupFile').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let imported=JSON.parse(await f.text());if(!Array.isArray(imported))throw Error('Invalid backup');let merged=savedLoans();for(const x of imported){if(!x||typeof x!=='object'||!x.name||!x.principal)continue;merged.push({...x,id:'import-'+Date.now()+'-'+Math.random().toString(16).slice(2),payments:(Array.isArray(x.payments)?x.payments:[]).map((p,i)=>({...p,id:String(p.id||('import-pay-'+i))}))})}persist(merged);renderSaved();alert('Backup imported locally.')}catch(err){alert('Could not import this backup file.')}e.target.value=''};
+initTheme();
 const first=iso(addMonths(today,1));$('firstEmi').value=first;$('disbursement').value=iso(today);renderPayments();calculate();
 if('serviceWorker'in navigator&&location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 </script>

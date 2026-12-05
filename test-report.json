@@ -1,0 +1,132 @@
+{
+  "total": 25,
+  "passed": 25,
+  "failed": 0,
+  "results": [
+    {
+      "name": "Actual calendar days and leap year",
+      "status": "PASS",
+      "detail": "Leap and non-leap February day counts"
+    },
+    {
+      "name": "Month-end schedule preserves anchor day",
+      "status": "PASS",
+      "detail": "Jan 31 -> Feb 28 -> Mar 31"
+    },
+    {
+      "name": "Zero interest, no prepayment closes in exactly 10 instalments",
+      "status": "PASS",
+      "detail": "EMI 10000.00, instalments 10"
+    },
+    {
+      "name": "No part-payment savings exactly zero",
+      "status": "PASS",
+      "detail": "Baseline interest 5416254.25"
+    },
+    {
+      "name": "Zero payment is a no-op with zero individual and cumulative savings",
+      "status": "PASS",
+      "detail": "All outputs unchanged"
+    },
+    {
+      "name": "Small payments ₹1, ₹100, ₹999 and ₹1000 are applied",
+      "status": "PASS",
+      "detail": "All four amounts applied without threshold loss"
+    },
+    {
+      "name": "Payment after loan closure is unapplied and saves zero",
+      "status": "PASS",
+      "detail": "Late payment retained as unapplied"
+    },
+    {
+      "name": "Overpayment is capped and remainder reported",
+      "status": "PASS",
+      "detail": "₹10,000 applied, ₹10,000 unapplied"
+    },
+    {
+      "name": "Three payments: cumulative after payment 2 excludes payment 3",
+      "status": "PASS",
+      "detail": "P2 cumulative 27969.96; full plan 47514.09"
+    },
+    {
+      "name": "Negative recurring extra is rejected",
+      "status": "PASS",
+      "detail": "Validation error shown"
+    },
+    {
+      "name": "Fractional tenure is rejected",
+      "status": "PASS",
+      "detail": "Validation error shown"
+    },
+    {
+      "name": "Invalid leap date rejected",
+      "status": "PASS",
+      "detail": "Invalid date rejected"
+    },
+    {
+      "name": "Payments on same date process deterministically",
+      "status": "PASS",
+      "detail": "Stable input order applied"
+    },
+    {
+      "name": "Zero-interest EMI strategy keeps maturity and reduces EMI",
+      "status": "PASS",
+      "detail": "EMI 10000.00 -> 8000.00"
+    },
+    {
+      "name": "Independent actual/365 reference: baseline EMI and interest",
+      "status": "PASS",
+      "detail": "Engine EMI 22723.6399 vs independent 22723.6399; interest delta -0.00000001"
+    },
+    {
+      "name": "Independent reference validates cumulative payment 2 and excludes payment 3",
+      "status": "PASS",
+      "detail": "Independent prefix-2 saving 27969.96, full plan 47514.09"
+    },
+    {
+      "name": "Very small positive interest rate remains finite",
+      "status": "PASS",
+      "detail": "Interest 0.053950"
+    },
+    {
+      "name": "Maximum allowed rate remains finite",
+      "status": "PASS",
+      "detail": "EMI 13470.49"
+    },
+    {
+      "name": "Part-payment on EMI date accrues interest once and is processed before EMI",
+      "status": "PASS",
+      "detail": "Payment row precedes EMI row; accrued interest is recorded once"
+    },
+    {
+      "name": "Tenure reduction then EMI reduction closes without exceeding original maturity",
+      "status": "PASS",
+      "detail": "Final EMI count 34"
+    },
+    {
+      "name": "EMI reduction then tenure reduction keeps reduced EMI on subsequent EMIs",
+      "status": "PASS",
+      "detail": "EMI after first reduction 8744.74"
+    },
+    {
+      "name": "Positive payment without a date is rejected",
+      "status": "PASS",
+      "detail": "Missing date rejected"
+    },
+    {
+      "name": "Payment before disbursement is rejected",
+      "status": "PASS",
+      "detail": "Pre-disbursement payment rejected"
+    },
+    {
+      "name": "Fractional payment amount is preserved",
+      "status": "PASS",
+      "detail": "Applied 123.45"
+    },
+    {
+      "name": "Very small principal does not disappear at closure threshold",
+      "status": "PASS",
+      "detail": "Final balance 9.999999999940612e-9"
+    }
+  ]
+}
