@@ -1,18 +1,10 @@
-EMI Planner v13.0.0
+EMI Planner v14.0.0
 
-Open index.html in a browser, or host over HTTPS for PWA installation and service-worker caching.
+The repayment schedule uses an isolated horizontally scrollable semantic table on mobile. The schedule wrapper deliberately does not use the generic `.tablewrap` class because generic mobile rules convert those rows into stacked cards.
 
-v13 UI changes:
-- Monthly and annual repayment schedule remain real horizontally scrollable tables on mobile.
-- Part-payment date controls are constrained to the card width; payment fields stack on narrow screens to prevent overlap.
-
-Run tests:
+Run automated tests with:
   npm test
 
-Reports:
-  AUDIT_REPORT.md
-  TEST_EXECUTION_SUMMARY.md
-  tests/test-combined-report.md
-  tests/test-combined-report.json
+See AUDIT_REPORT.md and tests/test-combined-report.md for verification details.
 
-Real-device Safari/iPhone and offline installation verification remain outstanding.
+Physical iPhone Safari rendering and touch-scroll verification remain outstanding.

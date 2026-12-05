@@ -43,21 +43,19 @@ body[data-theme="dark"] input,body[data-theme="dark"] select{background:var(--in
 .theme-toggle{margin-left:8px;flex:0 0 auto;border:1px solid #587087;background:#1a344b;color:#fff;border-radius:10px;padding:8px 10px;min-height:36px;font-size:12px;font-weight:750}
 @media print{body{background:#fff!important;color:#111!important;padding:0}header,.tabs,footer,#calculator,#saved,.no-print{display:none!important}main{max-width:none;margin:0;padding:0}#reports{display:block!important}.card{box-shadow:none;border:1px solid #bbb;break-inside:avoid;background:#fff!important;color:#111!important}.tablewrap{overflow:visible}table{min-width:0;width:100%;font-size:8pt}th,td{white-space:normal;padding:5px;color:#111!important;border-color:#ccc}.metric,.metric.good{background:#f4f7fa!important;color:#111!important}.line span,.note,.sub{color:#444!important}}
 
-/* v13: repayment schedule remains a real, horizontally scrollable table on phones.
-   Other compact tables (such as payment-impact summaries) keep their labelled-card layout. */
-.schedule-table-wrap{width:100%;overflow-x:auto;overflow-y:hidden;border:1px solid var(--line);border-radius:11px;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
-.schedule-table-wrap table{width:max-content;min-width:100%;min-width:900px;border-collapse:collapse;font-size:12px}
-.schedule-table-wrap th,.schedule-table-wrap td{white-space:nowrap;padding:10px 9px}
-@media(max-width:680px){
- .schedule-table-wrap{overflow-x:auto;border:1px solid var(--line)}
- .schedule-table-wrap table{display:table!important;width:max-content!important;min-width:900px!important;font-size:12px}
- .schedule-table-wrap thead{display:table-header-group!important}
- .schedule-table-wrap tbody{display:table-row-group!important}
- .schedule-table-wrap tr{display:table-row!important;border:0!important;border-radius:0!important;background:transparent!important;overflow:visible!important}
- .schedule-table-wrap th,.schedule-table-wrap td{display:table-cell!important;white-space:nowrap!important;text-align:right!important;padding:10px 9px!important}
- .schedule-table-wrap th:first-child,.schedule-table-wrap td:first-child{text-align:left!important}
- .schedule-table-wrap td::before{content:none!important;display:none!important}
-}
+/* v14: schedule wrapper intentionally does NOT use .tablewrap.
+   The generic mobile .tablewrap rules convert rows into stacked cards; isolating
+   this wrapper guarantees the repayment schedule remains a semantic table. */
+.schedule-scroll{display:block;width:100%;max-width:100%;overflow-x:auto;overflow-y:hidden;border:1px solid var(--line);border-radius:11px;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;touch-action:pan-x pan-y}
+.schedule-scroll table{display:table!important;width:max-content!important;min-width:1000px!important;border-collapse:collapse;table-layout:auto;font-size:12px}
+.schedule-scroll thead{display:table-header-group!important}
+.schedule-scroll tbody{display:table-row-group!important}
+.schedule-scroll tr{display:table-row!important;background:transparent!important;border:0!important;border-radius:0!important;overflow:visible!important}
+.schedule-scroll th,.schedule-scroll td{display:table-cell!important;padding:10px 9px!important;white-space:nowrap!important;text-align:right!important;border-bottom:1px solid var(--line)!important}
+.schedule-scroll th:first-child,.schedule-scroll td:first-child{text-align:left!important}
+.schedule-scroll td::before{content:none!important;display:none!important}
+.schedule-scroll th{position:sticky;top:0;z-index:1;background:var(--table-head);color:var(--label)}
+@media(max-width:680px){.schedule-scroll{overflow-x:auto;border:1px solid var(--line)}.schedule-scroll table{display:table!important;width:max-content!important;min-width:1000px!important}.schedule-scroll thead{display:table-header-group!important}.schedule-scroll tbody{display:table-row-group!important}.schedule-scroll tr{display:table-row!important}.schedule-scroll th,.schedule-scroll td{display:table-cell!important;white-space:nowrap!important}.schedule-scroll td::before{display:none!important;content:none!important}}
 /* Native iOS date controls can have a wider intrinsic box than their grid track.
    Constrain the control and stack payment fields on narrow screens to prevent overlap. */
 .paygrid,.paygrid .field{min-width:0}
@@ -105,7 +103,7 @@ body[data-theme="dark"] input,body[data-theme="dark"] select{background:var(--in
 <section id="reports" class="hidden">
 <div class="card"><h2>Overall repayment summary</h2><div class="metrics" id="reportMetrics"></div><div class="btnrow no-print"><button class="btn secondary" id="exportFullReport" type="button">Export complete report (CSV)</button><button class="btn outline" id="printReport" type="button">Print / Save as PDF</button></div></div>
 <div class="card"><h2>Impact of each part-payment</h2><p class="sub">Payments are listed chronologically. Cumulative savings at each row include only payments on or before that date (same-date payments follow entry order), and exclude all later payments.</p><div class="tablewrap"><table id="impactTable"></table></div></div>
-<div class="card"><h2>Repayment schedule</h2><div class="segment"><button class="active" data-report="monthly">Monthly</button><button data-report="annual">Annual</button></div><div class="tablewrap schedule-table-wrap"><table id="schedule"></table></div><div class="btnrow"><button class="btn secondary" id="exportCsv">Export repayment CSV</button></div></div>
+<div class="card"><h2>Repayment schedule</h2><div class="segment"><button class="active" data-report="monthly">Monthly</button><button data-report="annual">Annual</button></div><div class="schedule-scroll" role="region" aria-label="Repayment schedule table" tabindex="0"><table id="schedule"></table></div><div class="btnrow"><button class="btn secondary" id="exportCsv">Export repayment CSV</button></div></div>
 <div class="card"><h2>Interest and principal breakdown</h2><div id="breakdown"></div></div>
 <p class="note">This is an estimate, not a lender-issued amortisation statement. Actual lender calculations can differ because of daily balance conventions, payment cut-off times, broken-period interest, floating-rate resets, fees and rounding. Verify the exact revised EMI and closure date with your lender.</p>
 </section>

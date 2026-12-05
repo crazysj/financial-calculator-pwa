@@ -1,15 +1,16 @@
-# Test execution summary
-
-EMI Planner v12.0.0
+# EMI Planner v14.0.0 test execution
 
 | Suite | Passed | Failed |
 |---|---:|---:|
 | Financial engine | 31 | 0 |
 | Persistence | 7 | 0 |
-| PWA/UI static validation | 14 | 0 |
-| **Total** | **52** | **0** |
+| PWA/UI responsive regression | 17 | 0 |
+| **Total** | **55** | **0** |
 
-Additional validation:
-- Inline JavaScript syntax: PASS (`node --check`)
-- Chromium headless interaction run: BLOCKED (browser did not complete)
-- Real iPhone/Safari and offline-install verification: NOT RUN
+- `npm test`: PASS
+- Inline JavaScript syntax (`node --check`): PASS
+- Repayment schedule isolated from generic mobile card conversion: PASS
+- Monthly and annual reports use the same semantic table: PASS
+- Part-payment date input sizing regression: PASS
+
+Actual iPhone Safari rendering and touch-scroll behaviour still require physical-device verification.
