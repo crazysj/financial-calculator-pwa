@@ -68,7 +68,7 @@ body[data-theme="dark"] input,body[data-theme="dark"] select{background:var(--in
 </div>
 <div class="card">
 <h2>One-time part-payments <span id="payCount" class="pill">0 payments</span></h2>
-<p class="sub">Payments are displayed and numbered in chronological order. If you change a date, the list reorders automatically. For payments on the same date, entry order is retained. Choose whether each payment reduces EMI or tenure.</p>
+<p class="sub">Payments are displayed and numbered in chronological order. New entries start blank and do not affect calculations until you enter a date and amount. If you change a date, the list reorders automatically. For payments on the same date, entry order is retained. Choose whether each payment reduces EMI or tenure.</p>
 <div id="payments"></div>
 <button class="btn secondary" id="addPayment" type="button">＋ Add part-payment</button>
 </div>
@@ -170,7 +170,7 @@ function emiForTargetMaturity(balance, accruedInterest, lastDate, currentMonth, 
  }
  return high;
 }
-function comparePaymentChronology(a,b){return String(a.date||'9999-12-31').localeCompare(String(b.date||'9999-12-31'))||Number(a._order??0)-Number(b._order??0)||String(a.id).localeCompare(String(b.id));}
+function comparePaymentChronology(a,b){return String(a.date||'9999-12-31').localeCompare(String(b.date||'9999-12-31'))||Number(a._order??a._entryOrder??0)-Number(b._order??b._entryOrder??0);}
 function simulate(events){
  const {P,annual,n,disb,first,extra}=loanInputs(), monthly=annual/1200;
  let balance=P,lastDate=disb,interestBucket=0,periodAccrued=0,totalInterest=0,totalPre=0,totalExtra=0,emi=emiForTargetMaturity(P,0,disb,1,first,annual,0,n),rows=[],eventResults=[],month=0,ei=0;
@@ -263,6 +263,10 @@ function calculate(){
   renderReports();return true;
  }catch(e){latest=null;$('metrics').innerHTML=`<div class="metric" style="grid-column:1/-1;color:#b34c4c">${escapeHtml(e.message)}</div>`;$('comparison').innerHTML='';$('reportMetrics').innerHTML='';$('impactTable').innerHTML='';$('schedule').innerHTML='';$('breakdown').innerHTML='';return false}
 }
+function createPaymentEntry(){
+ let id;do{id='payment-'+Date.now()+'-'+Math.random().toString(36).slice(2,10)}while(payments.some(p=>String(p.id)===id));
+ return {id,date:'',amount:'',strategy:'tenure'};
+}
 function renderPayments(){
  $('payCount').textContent=payments.length+' payment'+(payments.length===1?'':'s');
  const chronological=[...payments].map((p,i)=>({...p,_order:i})).sort(comparePaymentChronology);
@@ -279,7 +283,7 @@ $('payments').addEventListener('input',e=>updatePayment(e));
 $('payments').addEventListener('change',e=>updatePayment(e));
 function updatePayment(e){const id=e.target.dataset.date||e.target.dataset.amount||e.target.dataset.strategy;if(!id)return;let p=payments.find(x=>String(x.id)===String(id));if(!p)return;if(e.target.dataset.date)p.date=e.target.value;else if(e.target.dataset.amount)p.amount=Number(e.target.value)||0;else p.strategy=e.target.value;calculate();if(e.type==='change'&&e.target.dataset.date)renderPayments()}
 $('payments').addEventListener('click',e=>{const id=e.target.dataset.remove;if(id){payments=payments.filter(p=>String(p.id)!==String(id));renderPayments();calculate()}});
-$('addPayment').onclick=()=>{payments.push({id:String(Date.now())+Math.random().toString(16).slice(2,6),date:$('firstEmi').value,amount:100000,strategy:'tenure'});renderPayments();calculate()};
+$('addPayment').onclick=()=>{payments.push(createPaymentEntry());renderPayments();calculate()};
 function renderPaymentImpacts(){
  if(!latest)return;
  payments.forEach(p=>{const el=$('impact-'+p.id);if(el)el.innerHTML=''});
