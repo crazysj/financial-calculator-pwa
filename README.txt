@@ -1,15 +1,12 @@
-EMI Planner v12.0.0
+EMI Planner v13.0.0
 
-Open index.html in a browser, or host this folder over HTTPS to enable PWA installation and service-worker caching.
+Open index.html in a browser, or host over HTTPS for PWA installation and service-worker caching.
 
-Key behaviour:
-- Add part-payment creates a blank draft. It will not affect calculations until a date and amount are entered.
-- Existing payments are retained and shown chronologically.
-- Same-date payments preserve entry order.
-- Daily interest uses actual calendar days / 365.
-- Theme preference and saved profiles are stored locally in this browser.
+v13 UI changes:
+- Monthly and annual repayment schedule remain real horizontally scrollable tables on mobile.
+- Part-payment date controls are constrained to the card width; payment fields stack on narrow screens to prevent overlap.
 
-Run automated tests:
+Run tests:
   npm test
 
 Reports:
@@ -18,4 +15,4 @@ Reports:
   tests/test-combined-report.md
   tests/test-combined-report.json
 
-Browser automation and real-device PWA verification remain outstanding. Do not treat the automated test pass as a complete production certification.
+Real-device Safari/iPhone and offline installation verification remain outstanding.
