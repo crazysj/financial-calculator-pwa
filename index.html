@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="EMI Planner">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>EMI Planner</title>
+<title>EMI Planner v11.0</title>
 <style>
 :root{color-scheme:light;--bg:#f2f5f9;--card:#fff;--ink:#182b40;--muted:#687b90;--line:#dfe7ef;--blue:#1769aa;--bluebg:#eaf3fb;--green:#137b55;--red:#b34c4c;--shadow:0 5px 20px #17324a0b}
 *{box-sizing:border-box}html{width:100%;overflow-x:hidden}body{margin:0;width:100%;overflow-x:hidden;background:var(--bg);color:var(--ink);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding-bottom:calc(26px + env(safe-area-inset-bottom))}
@@ -25,13 +25,14 @@ input:focus,select:focus{outline:2px solid #9dc8eb;border-color:var(--blue)}
 .btn{border:0;border-radius:11px;padding:11px 13px;background:var(--blue);color:white;font-size:14px;font-weight:750;min-height:43px}.btn.secondary{background:var(--bluebg);color:var(--blue)}.btn.outline{background:white;color:var(--blue);border:1px solid var(--line)}.btn.danger{background:#fff0f0;color:var(--red)}.btn.small{min-height:36px;padding:8px 10px;font-size:12px}.btnrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.btnrow .btn{flex:1 1 auto}
 .profilebar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:end}.profilebar .field{min-width:0}
 .payitem{border:1px solid var(--line);border-radius:13px;padding:12px;margin:10px 0 0;min-width:0}.paytop{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}.paytitle{font-weight:800;font-size:13px}.paygrid{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}.payitem .field label{font-size:12px}
-.metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.metric{background:#f4f7fa;border-radius:12px;padding:11px;min-width:0}.metric small{display:block;color:var(--muted);font-size:10px;line-height:1.35;margin-bottom:5px}.metric strong{display:block;font-size:17px;line-height:1.25;overflow-wrap:anywhere;letter-spacing:-.2px}.metric.good{background:#eaf6f0}.metric.good strong{color:var(--green)}
+.metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.metric{background:var(--soft);border-radius:12px;padding:11px;min-width:0}.metric small{display:block;color:var(--muted);font-size:10px;line-height:1.35;margin-bottom:5px}.metric strong{display:block;font-size:17px;line-height:1.25;overflow-wrap:anywhere;letter-spacing:-.2px}.metric.good{background:var(--soft-green)}.metric.good strong{color:var(--green)}
 .line{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:13px}.line:last-child{border:0}.line span{color:var(--muted)}.pill{font-size:10px;background:#eaf3fb;color:#1769aa;padding:4px 8px;border-radius:20px;font-weight:800;white-space:nowrap}
-.segment{display:flex;background:#edf2f7;padding:4px;border-radius:10px;gap:4px;margin-bottom:12px}.segment button{flex:1;min-width:0;border:0;border-radius:8px;background:transparent;padding:9px 4px;color:#56687c;font-weight:700;font-size:12px}.segment button.active{background:white;color:var(--ink);box-shadow:0 1px 5px #24364a12}
-.tablewrap{width:100%;overflow-x:auto;border:1px solid var(--line);border-radius:11px;-webkit-overflow-scrolling:touch}table{border-collapse:collapse;width:100%;min-width:680px;font-size:11px}th,td{padding:9px 8px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}th{background:#f5f8fb;color:#536477;font-weight:800}td:first-child,th:first-child{text-align:left}tr:last-child td{border-bottom:0}
+.segment{display:flex;background:var(--segment-bg);padding:4px;border-radius:10px;gap:4px;margin-bottom:12px}.segment button{flex:1;min-width:0;border:0;border-radius:8px;background:transparent;padding:9px 4px;color:var(--segment-text);font-weight:700;font-size:12px}.segment button.active{background:var(--card);color:var(--ink);box-shadow:0 1px 5px #24364a12}
+.tablewrap{width:100%;overflow-x:auto;border:1px solid var(--line);border-radius:11px;-webkit-overflow-scrolling:touch}table{border-collapse:collapse;width:100%;min-width:680px;font-size:11px}th,td{padding:9px 8px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}th{background:var(--table-head);color:var(--label);font-weight:800}td:first-child,th:first-child{text-align:left}tr:last-child td{border-bottom:0}
 .note{font-size:11px;color:var(--muted);line-height:1.55}.hidden{display:none!important}.saveditem{border:1px solid var(--line);border-radius:12px;padding:12px;margin:9px 0}.savedhead{display:flex;justify-content:space-between;gap:8px;align-items:center}.savedhead strong{overflow-wrap:anywhere}.empty{padding:14px;text-align:center;color:var(--muted);font-size:13px}
 footer{text-align:center;color:#8090a1;font-size:10px;padding:8px 18px}
 @media(min-width:560px){main{padding:0 18px}.grid.two{grid-template-columns:repeat(2,minmax(0,1fr))}.grid.three{grid-template-columns:repeat(3,minmax(0,1fr))}.paygrid{grid-template-columns:repeat(2,minmax(0,1fr))}.card{padding:18px}.metrics{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:680px){.tablewrap{overflow:visible;border:0}.tablewrap table{min-width:0;width:100%;font-size:13px}.tablewrap thead{display:none}.tablewrap tbody{display:grid;gap:10px}.tablewrap tr{display:grid;grid-template-columns:minmax(0,1fr);border:1px solid var(--line);border-radius:11px;overflow:hidden;background:var(--card)}.tablewrap td{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;white-space:normal;text-align:right;padding:9px 11px;border-bottom:1px solid var(--line);min-width:0}.tablewrap td::before{content:attr(data-label);font-weight:750;color:var(--muted);text-align:left;flex:1 1 48%;min-width:0}.tablewrap td:first-child{font-weight:700;text-align:right}.tablewrap td:last-child{border-bottom:0}.tablewrap td:first-child::before{color:var(--ink)}}
 @media(max-width:380px){.status{font-size:9px;padding:5px 7px}.head{gap:8px}.head h1{font-size:17px}.logo{width:38px;height:38px;flex-basis:38px}.tabs button{font-size:12px}.card{padding:13px}}
 
 /* Theme overrides: preserve the existing layout while mapping all surfaces to theme tokens. */
@@ -123,13 +124,15 @@ function loanInputs(){
 // EMI-reducing part-payment must preserve that already-shortened target date.
 function remainingInstallments(balance, accruedInterest, lastDate, currentMonth, first, annual, emi, extra){
  let b=balance, carry=accruedInterest, last=lastDate, m=currentMonth, count=0;
- while(b>0.00000001&&count<720){
+ while((b>0.00000001||carry>0.00000001)&&count<720){
   const due=dateStr(addMonths(first,m-1));
   if(due<last){m++;continue}
-  carry+=b*annual/100*daysBetween(last,due)/365;
-  const interest=carry;carry=0;last=due;
-  const regular=Math.min(emi,b+interest);
-  b=Math.max(0,b-Math.max(0,regular-interest));
+  const accrued=b*annual/100*daysBetween(last,due)/365;
+  carry+=accrued;last=due;
+  const regular=Math.min(emi,b+carry);
+  const interestPaid=Math.min(regular,carry);carry=Math.max(0,carry-interestPaid);
+  const principalPaid=Math.min(b,Math.max(0,regular-interestPaid));
+  b=Math.max(0,b-principalPaid);
   b=Math.max(0,b-Math.min(extra,b));
   count++;m++;
  }
@@ -143,18 +146,19 @@ function emiForTargetMaturity(balance, accruedInterest, lastDate, currentMonth, 
  const months=Math.max(1,targetMonth-currentMonth+1);
  function remainingAt(candidate){
   let b=balance,carry=accruedInterest,last=lastDate;
-  for(let k=0;k<months&&b>0.00000001;k++){
+  for(let k=0;k<months&&(b>0.00000001||carry>0.00000001);k++){
    const due=dateStr(addMonths(first,currentMonth+k-1));
    if(due<last)continue;
-   carry+=b*annual/100*daysBetween(last,due)/365;
-   const interest=carry;carry=0;last=due;
-   const regular=Math.min(candidate,b+interest);
-   b=Math.max(0,b-Math.max(0,regular-interest));
+   carry+=b*annual/100*daysBetween(last,due)/365;last=due;
+   const regular=Math.min(candidate,b+carry);
+   const interestPaid=Math.min(regular,carry);carry=Math.max(0,carry-interestPaid);
+   const principalPaid=Math.min(b,Math.max(0,regular-interestPaid));
+   b=Math.max(0,b-principalPaid);
    b=Math.max(0,b-Math.min(extra,b));
   }
-  return b;
+  return b+carry;
  }
- if(balance<=0.00000001)return 0;
+ if(balance+accruedInterest<=0.00000001)return 0;
  if(remainingAt(0)<=0.00000001)return 0;
  let low=0,high=Math.max(1,balance/months);
  let guard=0;
@@ -169,7 +173,7 @@ function emiForTargetMaturity(balance, accruedInterest, lastDate, currentMonth, 
 function comparePaymentChronology(a,b){return String(a.date||'9999-12-31').localeCompare(String(b.date||'9999-12-31'))||Number(a._order??0)-Number(b._order??0)||String(a.id).localeCompare(String(b.id));}
 function simulate(events){
  const {P,annual,n,disb,first,extra}=loanInputs(), monthly=annual/1200;
- let balance=P,lastDate=disb,interestBucket=0,totalInterest=0,totalPre=0,totalExtra=0,emi=emiForTargetMaturity(P,0,disb,1,first,annual,0,n),rows=[],eventResults=[],month=0,ei=0;
+ let balance=P,lastDate=disb,interestBucket=0,periodAccrued=0,totalInterest=0,totalPre=0,totalExtra=0,emi=emiForTargetMaturity(P,0,disb,1,first,annual,0,n),rows=[],eventResults=[],month=0,ei=0;
  // Month index is relative to the first EMI date. Tenure reductions move this
  // maturity earlier; EMI reductions must preserve the current target exactly.
  let targetMaturityMonth=n;
@@ -177,13 +181,14 @@ function simulate(events){
  function recordUnapplied(e,reason){
   eventResults.push({id:e.id,date:e.date,requestedAmount:Number(e.amount)||0,amount:0,unappliedAmount:Number(e.amount)||0,strategy:e.strategy,status:'unapplied',reason,balanceBefore:balance,balanceAfter:balance,emiBefore:emi,emiAfter:emi,interestSaved:0,monthsSaved:0,targetMaturityMonth});
  }
- while(balance>0.00000001&&month<720){
+ while((balance>0.00000001||interestBucket>0.00000001)&&month<720){
   month++;const due=dateStr(addMonths(first,month-1));
   while(ei<ev.length&&ev[ei].date<=due){
    const e=ev[ei++];
    if(e.date<lastDate||e.date<disb){recordUnapplied(e,'Payment date is earlier than the loan balance date.');continue}
-   if(balance<=0.00000001){recordUnapplied(e,'The loan was already closed before this payment.');continue}
-   interestBucket+=balance*annual/100*daysBetween(lastDate,e.date)/365;
+   if(balance<=0.00000001){recordUnapplied(e,'No outstanding principal remains for a principal part-payment.');continue}
+   const accrued=balance*annual/100*daysBetween(lastDate,e.date)/365;
+   interestBucket+=accrued;periodAccrued+=accrued;totalInterest+=accrued;
    lastDate=e.date;
    const before=balance, beforeEmi=emi, requested=Math.max(0,Number(e.amount)||0);
    const applied=Math.min(balance,requested);
@@ -198,23 +203,25 @@ function simulate(events){
      targetMaturityMonth=month+Math.max(1,remaining)-1;
     }
    }
-   const status=requested>applied+0.00000001?'partially-applied':(balance<=0.00000001?'fully-closed':'applied');
-   const reason=status==='partially-applied'?'Payment was capped at the outstanding principal.':(status==='fully-closed'?'This payment closed the remaining loan balance.':'');
+   const status=requested>applied+0.00000001?'partially-applied':'applied';
+   const reason=status==='partially-applied'?'Payment was capped at the outstanding principal.':'';
    eventResults.push({id:e.id,date:e.date,requestedAmount:requested,amount:applied,unappliedAmount:Math.max(0,requested-applied),strategy:e.strategy,status,reason,balanceBefore:before,balanceAfter:balance,emiBefore:beforeEmi,emiAfter:emi,remaining,targetMaturityMonth});
-   const closureInterest=balance<=0.00000001?interestBucket:0;
-   if(closureInterest>0){totalInterest+=closureInterest;interestBucket=0}
-   rows.push({date:e.date,type:'Part-payment',emi:0,extra:0,prepayment:applied,interest:closureInterest,principal:applied,balance});
+   rows.push({date:e.date,type:'Part-payment',emi:0,extra:0,prepayment:applied,interest:periodAccrued,interestAccrued:periodAccrued,interestPaid:0,unpaidInterest:interestBucket,principal:0,principalPaid:0,balance});
+   periodAccrued=0;
   }
   if(due<lastDate)continue;
-  if(balance<=0.00000001)break;
-  interestBucket+=balance*annual/100*daysBetween(lastDate,due)/365;
+  if(balance<=0.00000001&&interestBucket<=0.00000001)break;
+  const accrued=balance*annual/100*daysBetween(lastDate,due)/365;
+  interestBucket+=accrued;periodAccrued+=accrued;totalInterest+=accrued;
   lastDate=due;
-  const interest=interestBucket;interestBucket=0;totalInterest+=interest;
-  const regular=Math.min(emi,balance+interest);
-  const principalPaid=Math.max(0,regular-interest);
+  const regular=Math.min(emi,balance+interestBucket);
+  const interestPaid=Math.min(regular,interestBucket);
+  interestBucket=Math.max(0,interestBucket-interestPaid);
+  const principalPaid=Math.min(balance,Math.max(0,regular-interestPaid));
   balance=Math.max(0,balance-principalPaid);
   const extraPaid=Math.min(extra,balance);balance-=extraPaid;totalExtra+=extraPaid;
-  rows.push({date:due,type:'EMI',emi:regular,extra:extraPaid,prepayment:0,interest,principal:principalPaid+extraPaid,balance,opening:balance+principalPaid+extraPaid});
+  rows.push({date:due,type:'EMI',emi:regular,extra:extraPaid,prepayment:0,interest:periodAccrued,interestAccrued:periodAccrued,interestPaid,unpaidInterest:interestBucket,principal:principalPaid+extraPaid,principalPaid,balance,opening:balance+principalPaid+extraPaid});
+  periodAccrued=0;
  }
  // Preserve every entered positive payment in the result, including payments
  // dated after the payoff. Never silently turn them into zero-value entries.
@@ -222,7 +229,7 @@ function simulate(events){
   const e=ev[ei++];
   recordUnapplied(e,'The loan was already closed before this payment date.');
  }
- if(balance>0.00000001)throw Error('The loan did not close within 60 years. Check the rate and EMI assumptions.');
+ if(balance>0.00000001||interestBucket>0.00000001)throw Error('The loan did not close within 60 years. Check the rate and EMI assumptions.');
  return {rows,interest:totalInterest,totalPre,totalExtra,months:rows.filter(x=>x.type==='EMI').length,last:rows.length?rows[rows.length-1].date:first,initialEmi:emiForTargetMaturity(P,0,disb,1,first,annual,0,n),eventResults};
 }
 function calculate(){
@@ -251,7 +258,7 @@ function calculate(){
    return found;
   });
   latest={base,plan,saved:cleanMoney(base.interest-plan.interest),monthsSaved:Math.max(0,base.months-plan.months),impact};
-  $('metrics').innerHTML=`<div class="metric"><small>Original monthly EMI</small><strong>${money(base.initialEmi)}</strong></div><div class="metric"><small>Interest without prepayment</small><strong>${money(base.interest)}</strong></div><div class="metric"><small>Interest with prepayment</small><strong>${money(plan.interest)}</strong></div><div class="metric good"><small>Estimated interest saved</small><strong>${money(latest.saved)}</strong></div>`;
+  $('metrics').innerHTML=`<div class="metric"><small>Original monthly EMI</small><strong>${money(base.initialEmi)}</strong></div><div class="metric"><small>Total interest accrued without prepayment</small><strong>${money(base.interest)}</strong></div><div class="metric"><small>Total interest accrued with prepayment</small><strong>${money(plan.interest)}</strong></div><div class="metric good"><small>Estimated interest saved</small><strong>${money(latest.saved)}</strong></div>`;
   $('comparison').innerHTML=`<div class="line"><span>Original payoff date</span><b>${fmtDate(base.last)}</b></div><div class="line"><span>Revised payoff date</span><b>${fmtDate(plan.last)}</b></div><div class="line"><span>Tenure reduced</span><b>${latest.monthsSaved} months</b></div><div class="line"><span>Total part-payments applied</span><b>${money(plan.totalPre)}</b></div><div class="line"><span>Recurring extra principal</span><b>${money(plan.totalExtra)}</b></div>`;
   renderReports();return true;
  }catch(e){latest=null;$('metrics').innerHTML=`<div class="metric" style="grid-column:1/-1;color:#b34c4c">${escapeHtml(e.message)}</div>`;$('comparison').innerHTML='';$('reportMetrics').innerHTML='';$('impactTable').innerHTML='';$('schedule').innerHTML='';$('breakdown').innerHTML='';return false}
@@ -295,16 +302,19 @@ function renderReports(){
  if(!latest)return;
  const {base,plan,saved,monthsSaved,impact}=latest;
  $('reportMetrics').innerHTML=`<div class="metric good"><small>Interest saved</small><strong>${money(saved)}</strong></div><div class="metric"><small>Tenure reduced</small><strong>${monthsSaved} months</strong></div><div class="metric"><small>Part-payments</small><strong>${money(plan.totalPre)}</strong></div><div class="metric"><small>Revised payoff</small><strong>${fmtDate(plan.last)}</strong></div>`;
- $('impactTable').innerHTML='<thead><tr><th>Payment date</th><th>Requested</th><th>Applied</th><th>Status / action</th><th>New EMI</th><th>Saving from payment*</th><th>Cumulative saving through date</th><th>Tenure saved*</th></tr></thead><tbody>'+impact.map(x=>`<tr><td>${fmtDate(x.date)}</td><td>${money(x.requestedAmount??x.amount)}</td><td>${money(x.amount)}</td><td>${x.noPayment?'Zero amount':(x.status==='unapplied'?'Not applied':(x.status==='partially-applied'?'Partially applied':(x.strategy==='emi'?'Reduce EMI':'Reduce tenure')))}</td><td>${x.noPayment||x.status==='unapplied'?'—':money(x.emiAfter)}</td><td>${moneyFine(x.interestSaved)}</td><td>${x.noPayment?'—':moneyFine(x.cumulativeSaved)}</td><td>${x.monthsSaved} mo.</td></tr>`).join('')+'</tbody>';
+ const impactCols=[['Payment date',x=>fmtDate(x.date)],['Requested',x=>money(x.requestedAmount??x.amount)],['Applied',x=>money(x.amount)],['Status / action',x=>x.noPayment?'Zero amount':(x.status==='unapplied'?'Not applied':(x.status==='partially-applied'?'Partially applied':(x.strategy==='emi'?'Reduce EMI':'Reduce tenure')))],['New EMI',x=>x.noPayment||x.status==='unapplied'?'—':money(x.emiAfter)],['Saving from payment',x=>moneyFine(x.interestSaved)],['Cumulative saving through date',x=>x.noPayment?'—':moneyFine(x.cumulativeSaved)],['Tenure saved',x=>`${x.monthsSaved} mo.`]];
+ $('impactTable').innerHTML='<thead><tr>'+impactCols.map(c=>`<th>${c[0]}</th>`).join('')+'</tr></thead><tbody>'+impact.map(x=>'<tr>'+impactCols.map(c=>`<td data-label="${c[0]}">${c[1](x)}</td>`).join('')+'</tr>').join('')+'</tbody>';
  const rows=plan.rows;
  if(reportType==='monthly'){
-  $('schedule').innerHTML='<thead><tr><th>Date</th><th>Type</th><th>EMI</th><th>Part-payment</th><th>Interest</th><th>Principal</th><th>Balance</th></tr></thead><tbody>'+rows.map(x=>`<tr><td>${fmtDate(x.date)}</td><td>${x.type}</td><td>${money(x.emi)}</td><td>${money(x.prepayment)}</td><td>${money(x.interest)}</td><td>${money(x.principal)}</td><td>${money(x.balance)}</td></tr>`).join('')+'</tbody>';
+  const cols=[['Date',x=>fmtDate(x.date)],['Event',x=>x.type],['EMI paid',x=>money(x.emi)],['Interest accrued',x=>money(x.interestAccrued??x.interest)],['Interest paid from EMI',x=>money(x.interestPaid)],['Principal paid from EMI',x=>money(x.principalPaid)],['One-time part-payment',x=>money(x.prepayment)],['Recurring extra principal',x=>money(x.extra)],['Unpaid interest carried forward',x=>money(x.unpaidInterest)],['Outstanding principal',x=>money(x.balance)]];
+  $('schedule').innerHTML='<thead><tr>'+cols.map(c=>`<th>${c[0]}</th>`).join('')+'</tr></thead><tbody>'+rows.map(x=>'<tr>'+cols.map(c=>`<td data-label="${c[0]}">${c[1](x)}</td>`).join('')+'</tr>').join('')+'</tbody>';
  }else{
-  const years={};rows.forEach(x=>{let y=x.date.slice(0,4);years[y]??={emi:0,pre:0,interest:0,principal:0,balance:x.balance};years[y].emi+=x.emi;years[y].pre+=x.prepayment;years[y].interest+=x.interest;years[y].principal+=x.principal;years[y].balance=x.balance});
-  $('schedule').innerHTML='<thead><tr><th>Year</th><th>EMI paid</th><th>Part-payment</th><th>Interest</th><th>Principal</th><th>Year-end balance</th></tr></thead><tbody>'+Object.entries(years).map(([y,x])=>`<tr><td>${y}</td><td>${money(x.emi)}</td><td>${money(x.pre)}</td><td>${money(x.interest)}</td><td>${money(x.principal)}</td><td>${money(x.balance)}</td></tr>`).join('')+'</tbody>';
+  const years={};rows.forEach(x=>{let y=x.date.slice(0,4);years[y]??={emi:0,extra:0,pre:0,accrued:0,paid:0,unpaid:0,principal:0,balance:x.balance};years[y].emi+=x.emi;years[y].extra+=x.extra||0;years[y].pre+=x.prepayment;years[y].accrued+=x.interestAccrued??x.interest;years[y].paid+=x.interestPaid||0;years[y].unpaid=x.unpaidInterest||0;years[y].principal+=x.principalPaid||0;years[y].balance=x.balance});
+  const cols=[['Year',x=>x[0]],['EMI paid',x=>money(x[1].emi)],['Recurring extra',x=>money(x[1].extra)],['Part-payment',x=>money(x[1].pre)],['Interest accrued',x=>money(x[1].accrued)],['Interest paid',x=>money(x[1].paid)],['Unpaid interest at year-end',x=>money(x[1].unpaid)],['Principal paid via EMI',x=>money(x[1].principal)],['Principal balance',x=>money(x[1].balance)]];
+  $('schedule').innerHTML='<thead><tr>'+cols.map(c=>`<th>${c[0]}</th>`).join('')+'</tr></thead><tbody>'+Object.entries(years).map(x=>'<tr>'+cols.map(c=>`<td data-label="${c[0]}">${c[1](x)}</td>`).join('')+'</tr>').join('')+'</tbody>';
  }
- const scheduledPrincipal=rows.filter(x=>x.type==='EMI').reduce((s,x)=>s+x.principal,0),totalPrincipal=scheduledPrincipal+latest.plan.totalPre;
- $('breakdown').innerHTML=`<div class="line"><span>Total interest</span><b>${money(latest.plan.interest)}</b></div><div class="line"><span>Principal through scheduled EMI / recurring extra</span><b>${money(scheduledPrincipal)}</b></div><div class="line"><span>One-time prepayments</span><b>${money(latest.plan.totalPre)}</b></div><div class="line"><span>Total repayment (principal + interest)</span><b>${money(totalPrincipal+latest.plan.interest)}</b></div><div class="note">*Per-payment savings are incremental estimates against the preceding payment plan, excluding later part-payments. Total savings compare the complete plan against no part-payments.</div>`;
+ const scheduledPrincipal=rows.filter(x=>x.type==='EMI').reduce((s,x)=>s+(x.principalPaid||0),0),totalPrincipal=scheduledPrincipal+latest.plan.totalPre+latest.plan.totalExtra,unpaidInterest=rows.length?(rows[rows.length-1].unpaidInterest||0):0,interestPaid=rows.reduce((s,x)=>s+(x.interestPaid||0),0);
+ $('breakdown').innerHTML=`<div class="line"><span>Total interest accrued over loan</span><b>${money(latest.plan.interest)}</b></div><div class="line"><span>Interest paid through EMIs</span><b>${money(interestPaid)}</b></div><div class="line"><span>Unpaid accrued interest remaining</span><b>${money(unpaidInterest)}</b></div><div class="line"><span>Principal repaid through EMIs</span><b>${money(scheduledPrincipal)}</b></div><div class="line"><span>One-time part-payments</span><b>${money(latest.plan.totalPre)}</b></div><div class="line"><span>Recurring extra principal</span><b>${money(latest.plan.totalExtra)}</b></div><div class="line"><span>Total repayment (principal + interest accrued)</span><b>${money(totalPrincipal+latest.plan.interest)}</b></div><div class="note">Interest accrued is not necessarily the same as interest paid in that instalment. Interest accrued can exceed the EMI when broken-period interest or arrears exist; interest paid from an EMI can never exceed the EMI amount. Any unpaid accrued interest is carried forward and shown separately. Total savings compare the complete plan against the no-part-payment baseline.</div>`;
  renderPaymentImpacts();
 }
 function snapshot(){return {name:$('loanName').value.trim()||'Untitled loan',principal:$('principal').value,rate:$('rate').value,tenure:$('tenure').value,disbursement:$('disbursement').value,firstEmi:$('firstEmi').value,extra:$('extra').value,payments:payments.map(p=>({...p}))}}
@@ -331,10 +341,10 @@ document.querySelectorAll('#calculator input').forEach(el=>el.addEventListener('
 document.querySelectorAll('[data-report]').forEach(b=>b.onclick=()=>{reportType=b.dataset.report;document.querySelectorAll('[data-report]').forEach(x=>x.classList.toggle('active',x===b));renderReports()});
 function csvCell(value){let v=String(value??'');if(/^[\s]*[=+\-@]/.test(v))v="'"+v;return '"'+v.replaceAll('"','""')+'"'}
 function csvText(rows){return '\ufeff'+rows.map(row=>row.map(csvCell).join(',')).join('\r\n')}
-function exportScheduleCsv(){if(!latest)return;const data=[['Date','Type','EMI','Extra','Part payment','Interest','Principal','Closing balance'],...latest.plan.rows.map(x=>[x.date,x.type,x.emi,x.extra,x.prepayment,x.interest,x.principal,x.balance])];download('emi-repayment-schedule.csv',csvText(data),'text/csv;charset=utf-8')}
+function exportScheduleCsv(){if(!latest)return;const data=[['Date','Type','EMI paid','Extra principal','Part payment','Interest accrued','Interest paid','Unpaid interest','Principal paid via EMI','Principal balance'],...latest.plan.rows.map(x=>[x.date,x.type,x.emi,x.extra,x.prepayment,x.interestAccrued??x.interest,x.interestPaid,x.unpaidInterest,x.principalPaid,x.balance])];download('emi-repayment-schedule.csv',csvText(data),'text/csv;charset=utf-8')}
 $('exportCsv').onclick=exportScheduleCsv;
 function exportCompleteReport(){if(!latest){alert('Calculate a valid loan before exporting reports.');return}const {base,plan,saved,monthsSaved,impact}=latest;const rows=[['EMI Planner - Complete Loan Report'],['Loan name',$('loanName').value],['Loan amount',base.P],['Annual interest rate (%)',base.annual],['Original tenure (months)',base.n],['Disbursement date',base.disb],['First EMI date',base.first],['Original EMI',base.initialEmi],['Interest without part-payments',base.interest],['Interest with part-payments',plan.interest],['Total interest saved',saved],['Tenure reduced (months)',monthsSaved],['Revised payoff date',plan.last],[],['PART-PAYMENT IMPACT'],['Date','Requested amount','Applied amount','Status','Strategy','EMI after','Individual interest saved','Cumulative interest saved','Months saved'],...impact.map(x=>[x.date,x.requestedAmount??x.amount,x.amount,x.status|| (x.noPayment?'zero':'applied'),x.strategy||'',x.emiAfter??'',x.interestSaved??0,x.cumulativeSaved??0,x.monthsSaved??0]),[],[reportType==='monthly'?'MONTHLY REPAYMENT SCHEDULE':'ANNUAL REPAYMENT SUMMARY']];
-if(reportType==='monthly'){rows.push(['Date','Type','EMI','Extra principal','Part-payment','Interest','Principal','Closing balance'],...plan.rows.map(x=>[x.date,x.type,x.emi,x.extra,x.prepayment,x.interest,x.principal,x.balance]));}else{const years={};plan.rows.forEach(x=>{const y=x.date.slice(0,4);years[y]??={emi:0,extra:0,pre:0,interest:0,principal:0,balance:x.balance};years[y].emi+=x.emi;years[y].extra+=x.extra||0;years[y].pre+=x.prepayment;years[y].interest+=x.interest;years[y].principal+=x.principal;years[y].balance=x.balance});rows.push(['Year','EMI paid','Extra principal','Part-payment','Interest','Principal','Year-end balance'],...Object.entries(years).map(([y,x])=>[y,x.emi,x.extra,x.pre,x.interest,x.principal,x.balance]));}
+if(reportType==='monthly'){rows.push(['Date','Type','EMI paid','Extra principal','Part-payment','Interest accrued','Interest paid','Unpaid interest','Principal paid via EMI','Principal balance'],...plan.rows.map(x=>[x.date,x.type,x.emi,x.extra,x.prepayment,x.interestAccrued??x.interest,x.interestPaid,x.unpaidInterest,x.principalPaid,x.balance]));}else{const years={};plan.rows.forEach(x=>{const y=x.date.slice(0,4);years[y]??={emi:0,extra:0,pre:0,interest:0,paid:0,unpaid:0,principal:0,balance:x.balance};years[y].emi+=x.emi;years[y].extra+=x.extra||0;years[y].pre+=x.prepayment;years[y].interest+=x.interestAccrued??x.interest;years[y].paid+=x.interestPaid||0;years[y].unpaid=x.unpaidInterest||0;years[y].principal+=x.principalPaid||0;years[y].balance=x.balance});rows.push(['Year','EMI paid','Extra principal','Part-payment','Interest accrued','Interest paid','Unpaid interest at year-end','Principal paid via EMI','Principal balance'],...Object.entries(years).map(([y,x])=>[y,x.emi,x.extra,x.pre,x.interest,x.paid??'',x.unpaid??'',x.principal,x.balance]));}
 download('emi-complete-loan-report.csv',csvText(rows),'text/csv;charset=utf-8')}
 $('exportFullReport').onclick=exportCompleteReport;
 let previousPrintTab='calculator';$('printReport').onclick=()=>{if(!latest){alert('Calculate a valid loan before printing.');return}previousPrintTab=document.querySelector('[data-tab].active')?.dataset.tab||'calculator';switchTab('reports');const restore=()=>{window.removeEventListener('afterprint',restore);switchTab(previousPrintTab)};window.addEventListener('afterprint',restore,{once:true});window.print()};

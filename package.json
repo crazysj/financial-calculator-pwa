@@ -1,6 +1,6 @@
 {
   "name": "emi-planner-pwa",
-  "version": "10.0.0",
+  "version": "11.0.0",
   "private": true,
   "description": "Offline-capable EMI and loan prepayment planner",
   "scripts": {
